@@ -1,6 +1,7 @@
 const API_BASE_URL = "http://127.0.0.1:8000";
-const DEFAULT_TIMEOUT_MS = 10000;
-const LONG_TIMEOUT_MS = 60000;
+const DEFAULT_TIMEOUT_MS = 15000;
+const UPLOAD_TIMEOUT_MS = 60000;
+const CHAT_TIMEOUT_MS = 180000;
 
 function sanitizeClientError(rawMessage, status) {
   if (!rawMessage || typeof rawMessage !== "string") {
@@ -104,7 +105,7 @@ export function uploadPdf(file, onProgress) {
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API_BASE_URL}/pdfs/upload`);
-    xhr.timeout = LONG_TIMEOUT_MS;
+    xhr.timeout = UPLOAD_TIMEOUT_MS;
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && typeof onProgress === "function") {
@@ -171,7 +172,7 @@ export function sendChatMessage({ question, conversationId, selectedPdf }) {
         selected_pdf: selectedPdf || null,
       }),
     },
-    LONG_TIMEOUT_MS
+    CHAT_TIMEOUT_MS
   );
 }
 

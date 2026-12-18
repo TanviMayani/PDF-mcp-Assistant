@@ -41,6 +41,8 @@ def setup_logging(level: int | None = None, enable_file: bool = True) -> None:
 
     root_logger = logging.getLogger()
     root_logger.setLevel(resolved_level)
+    # Remove any pre-installed handlers (e.g., FastMCP's RichHandler) to prevent duplicate console logs.
+    root_logger.handlers.clear()
 
     console_handler = logging.StreamHandler(sys.stderr)
     console_handler.setLevel(resolved_level)
@@ -66,8 +68,7 @@ def setup_logging(level: int | None = None, enable_file: bool = True) -> None:
             )
 
     # Reduce noisy third-party HTTP/client logs while keeping application logs detailed.
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger("httpcore").setLevel(logging.WARNING)
-    logging.getLogger("openai").setLevel(logging.WARNING)
+    for noisy_logger in ("httpx", "httpcore", "httpx2", "httpcore2", "openai"):
+        logging.getLogger(noisy_logger).setLevel(logging.WARNING)
 
     _LOGGING_CONFIGURED = True

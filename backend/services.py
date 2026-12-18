@@ -338,6 +338,19 @@ def delete_pdf_file(filename: str) -> dict:
         logger.error("Failed to delete PDF '%s' (%s).", safe_name, type(exc).__name__)
         raise APIError(500, f"Failed to delete PDF '{safe_name}'.", "STORAGE_ERROR") from exc
 
+    try:
+        from rag.ingestion import delete_pdf_chunks
+
+        removed_chunks = delete_pdf_chunks(safe_name)
+        if removed_chunks:
+            logger.info("Cleaned %d indexed vector chunk(s) for deleted PDF '%s'.", removed_chunks, safe_name)
+    except Exception as exc:
+        logger.warning(
+            "Deleted PDF '%s', but could not clean vector store chunks (%s).",
+            safe_name,
+            type(exc).__name__,
+        )
+
     logger.info("Deleted PDF: %s", safe_name)
     return {
         "message": f"PDF '{safe_name}' deleted successfully.",
